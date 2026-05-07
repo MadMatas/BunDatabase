@@ -4,8 +4,42 @@ import "./index.css";
 
 import logo from "./logo.svg";
 import reactLogo from "./react.svg";
+import { useState, useEffect } from "react";
 
 export function App() {
+
+  const [posts, setPosts] = useState(null);
+  const [postTitle, setPostTitle] = useState('');
+  const [postDescription, setPostDescription] = useState('');
+  
+
+  useEffect(() => {
+    fetch('/api/posts').then(res => res.json()).then(res => setPosts(res));
+  }, []);
+
+  async function createPost(){
+    const data = {
+      title: postTitle,
+      description: postDescription
+    };
+
+    const res = await fetch('api/post/create', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
+    return await res.json();
+  }
+
+
+
   return (
     <div className="container mx-auto p-8 text-center relative z-10">
       <div className="flex justify-center items-center gap-8 mb-8">
@@ -32,7 +66,24 @@ export function App() {
           <APITester />
         </CardContent>
       </Card>
-    </div>
+
+    {posts && posts.map((post) => (
+      <div key={post.id}>
+        <p>{post.title}</p>
+        </div>
+    ))}
+   
+
+
+  <div>
+    <input type="text" placeholder="Title" value={postTitle} onChange={(e) => setPostTitle(e.currentTarget.value)} />
+    <input type="text" placeholder="Description" value={postDescription} onChange={(e) => setPostDescription(e.currentTarget.value)} />
+    <button onClick={() => createPost()}>Add</button>
+  </div>
+
+
+   </div>
+    
   );
 }
 

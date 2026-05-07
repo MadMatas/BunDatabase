@@ -56,9 +56,9 @@ const server = serve({
 
 
 
-        return Response.json( {
+        return Response.json(
           posts
-        });
+        );
       }
     },
 
